@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2e7d32" />
+  <meta name="description" content="AgroAsistente IA para cacaocultores de Santander y Tumaco." />
+  <!-- VERSIÓN: 3.0 - Chatbot potenciado con 300+ patrones + frases -->
+  <title>🌿 AgroAsistente Cacao IA</title>
+  <link rel="manifest" href="application/manifest+json,{
+    &quot;name&quot;:&quot;AgroAsistente Cacao IA&quot;,
+    &quot;short_name&quot;:&quot;CacaoIA&quot;,
+    &quot;start_url&quot;:&quot;.&quot;,
+    &quot;display&quot;:&quot;standalone&quot;,
+    &quot;background_color&quot;:&quot;#f1f8e9&quot;,
+    &quot;theme_color&quot;:&quot;#2e7d32&quot;,
+    &quot;icons&quot;:[{&quot;src&quot;:&quot;image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%232e7d32'/%3E%3Ctext x='50' y='65' font-size='50' text-anchor='middle' fill='white'%3E🌱%3C/text%3E%3C/svg%3E&quot;,&quot;sizes&quot;:&quot;192x192&quot;,&quot;type&quot;:&quot;image/svg+xml&quot;}]
+  }" />
+  <style>
+    :root { --primary:#2e7d32; --primary-dark:#1b5e20; --secondary:#8d6e63; --warning:#ed6c02; --bg:#f1f8e9; --user-msg:#c8e6c9; --bot-msg:#f5f5f5; --text:#212121; --text-light:#757575; --shadow:0 2px 8px rgba(0,0,0,0.1); --radius:16px; --font:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:var(--font); background:var(--bg); color:var(--text); line-height:1.5; max-width:100vw; overflow-x:hidden; padding-bottom:210px; }
+    .header { background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:white; padding:16px; text-align:center; position:sticky; top:0; z-index:100; box-shadow:var(--shadow); }
+    .header h1 { font-size:1.4rem; margin-bottom:4px; }
+    .header p { font-size:0.9rem; opacity:0.95; }
+    .region-selector { display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap; }
+    .region-btn { background:rgba(255,255,255,0.2); border:2px solid white; color:white; padding:6px 14px; border-radius:20px; font-size:0.85rem; cursor:pointer; transition:all 0.2s; }
+    .region-btn.active, .region-btn:hover { background:white; color:var(--primary); font-weight:600; }
+    #chat { max-width:800px; margin:0 auto; padding:12px 12px 190px 12px; display:flex; flex-direction:column; gap:12px; }
+    .message { max-width:85%; padding:12px 16px; border-radius:var(--radius); animation:fadeIn 0.3s ease; word-wrap:break-word; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    .bot { align-self:flex-start; background:var(--bot-msg); border-bottom-left-radius:4px; box-shadow:var(--shadow); }
+    .user { align-self:flex-end; background:var(--user-msg); border-bottom-right-radius:4px; box-shadow:var(--shadow); }
+    .message strong { color:var(--primary-dark); }
+    .message ul { padding-left:20px; margin:8px 0; }
+    .message li { margin:4px 0; }
+    .quick-replies { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; margin-bottom:16px; justify-content:flex-start; }
+    .quick-btn { background:var(--primary); color:white; border:none; padding:10px 14px; border-radius:20px; font-size:0.9rem; cursor:pointer; transition:transform 0.1s; min-width:44px; text-align:center; }
+    .quick-btn:active { transform:scale(0.98); }
+    .bottom-panel { position:fixed; bottom:0; left:0; right:0; background:white; box-shadow:0 -2px 12px rgba(0,0,0,0.1); max-width:800px; margin:0 auto; width:100%; z-index:90; display:flex; flex-direction:column; }
+    #input-area { padding:10px 12px; display:flex; gap:8px; align-items:center; }
+    #user-input { flex:1; padding:12px 16px; border:2px solid #e0e0e0; border-radius:24px; font-size:1rem; outline:none; transition:border-color 0.2s; }
+    #user-input:focus { border-color:var(--primary); }
+    #send-btn { background:var(--primary); color:white; border:none; width:44px; height:44px; border-radius:50%; font-size:1.2rem; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background 0.2s; }
+    #send-btn:hover { background:var(--primary-dark); }
+    #send-btn:disabled { background:#bdbdbd; cursor:not-allowed; }
+    .share-section { text-align:center; padding:10px 16px 14px; background:#f8f9fa; border-top:1px solid #e0e0e0; }
+    .share-section p:first-child { font-weight:600; color:var(--text); margin-bottom:8px; font-size:0.95rem; }
+    .share-link { display:inline-flex; align-items:center; gap:6px; background:var(--warning); color:white; text-decoration:none; padding:10px 18px; border-radius:24px; font-size:0.95rem; font-weight:600; box-shadow:var(--shadow); transition:transform 0.2s; margin:6px 0; }
+    .share-link:active { transform:scale(0.98); }
+    .share-hint { font-size:0.75rem; color:#666; margin-top:6px; line-height:1.4; }
+    .offline-badge { position:fixed; bottom:195px; right:16px; background:var(--warning); color:white; padding:6px 12px; border-radius:20px; font-size:0.8rem; font-weight:600; display:none; z-index:99; box-shadow:var(--shadow); }
+    .typing { display:inline-block; width:8px; height:8px; background:var(--text-light); border-radius:50%; margin:0 2px; animation:bounce 1.4s infinite ease-in-out both; }
+    .typing:nth-child(1){animation-delay:-0.32s} .typing:nth-child(2){animation-delay:-0.16s}
+    @keyframes bounce { 0%,80%,100%{transform:scale(0)} 40%{transform:scale(1)} }
+    .welcome-card { background:white; border-radius:var(--radius); padding:16px; margin:12px; box-shadow:var(--shadow); text-align:center; }
+    .welcome-card h3 { color:var(--primary); margin:8px 0; }
+    .feature-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-top:12px; }
+    .feature { background:var(--bg); padding:12px; border-radius:12px; text-align:center; font-size:0.9rem; }
+    .feature-icon { font-size:1.5rem; margin-bottom:4px; }
+    @media (max-width:480px) {
+      .header h1 { font-size:1.2rem; }
+      .message { max-width:92%; }
+      body { padding-bottom:200px; }
+      #chat { padding-bottom:180px; }
+      .offline-badge { bottom:185px; }
+      #user-input { padding:10px 14px; font-size:0.95rem; }
+      .quick-btn { padding:8px 12px; font-size:0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🌿 AgroAsistente Cacao IA</h1>
+    <p>Asistencia técnica para cacao agroforestal frente al cambio climático</p>
+    <div class="region-selector">
+      <button class="region-btn active" data-region="santander">🌄 Santander</button>
+      <button class="region-btn" data-region="tumaco">🌊 Tumaco</button>
+    </div>
+  </div>
+  <div class="welcome-card">
+    <div style="font-size:2.5rem;margin-bottom:8px">🌱</div>
+    <h3>¡Bienvenido, cacaocultor!</h3>
+    <p>Soy tu asistente especializado en:</p>
+    <div class="feature-grid">
+      <div class="feature"><div class="feature-icon">🔥</div>Estrés térmico</div>
+      <div class="feature"><div class="feature-icon">💧</div>Moniliasis</div>
+      <div class="feature"><div class="feature-icon">🌳</div>Sombra agroforestal</div>
+      <div class="feature"><div class="feature-icon">💰</div>Manejo económico</div>
+    </div>
+    <p style="margin-top:12px;font-size:0.9rem;color:var(--text-light)">💡 <strong>Tip:</strong> Escribe como hablas: "se me están secando las hojas" o "¿cómo trato la monilia?".</p>
+  </div>
+  <div id="chat"></div>
+  <div class="offline-badge" id="offline-badge">📴 Sin conexión - Modo offline activo</div>
+  <div class="bottom-panel">
+    <div id="input-area">
+      <input type="text" id="user-input" placeholder="Escribe tu pregunta... ej: 'hojas mustias por calor'" autocomplete="off" />
+      <button id="send-btn" aria-label="Enviar mensaje">➤</button>
+    </div>
+    <div class="share-section">
+      <p>📲 Comparte este asistente con otros cacaocultores:</p>
+      <a href="https://github.com/Uldarico1961/agroasistente-cacao-ia-qwen" download="AgroAsistente_Cacao.html" class="share-link"><span>📥</span> Acceder al archivo .html en GitHub</a>
+      <p class="share-hint">🔸 Descarga el archivo, guárdalo en tu celular y ábrelo con tu navegador. Funciona 100% sin internet.</p>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = { currentRegion: 'santander', offlineCache: [], chatHistory: [] };
+    
+    // 🧠 BASE DE CONOCIMIENTO (Respuestas predefinidas por tema)
+    const KB = {
+      santander: {
+        welcome: `🌄 *¡Hola, cacaocultor de Santander!* 👋\n\nSoy tu AgroAsistente para cacao frente al *cambio climático*.\n\n*¿En qué puedo ayudarte?*`,
+        quickReplies: [
+          { text: '🔥 Calor / hojas mustias', action: 'heat' },
+          { text: '💧 Monilia / hongos', action: 'monilia' },
+          { text: '🌳 Sombra / poda', action: 'shade' },
+          { text: '💰 Ventas / ingresos', action: 'economic' }
+        ],
+        responses: {
+          heat: `✅ *Estrés térmico en Santander*\n\n*Temperaturas >32°C* afectan floración y granos.\n\n*Acciones*:\n• Poda selectiva: sombra 11am-3pm, luz matutina.\n• Mulching: cubre suelo con hojarasca seca.\n• Riego temprano: 5-7 AM para minimizar evaporación.\n• Variedades: CCN-51 o ICS-95 tolerantes al calor.\n\n💡 *Tip*: En Suratá/Charta, usa guamo o poró para sombra regulable.`,
+          monilia: `✅ *Moniliasis (Moniliophthora roreri)*\n\n*Se favorece con HR >85% y T 20-28°C*.\n\n*Acciones*:\n• Cosecha sanitaria: retira frutos enfermos cada 3-5 días.\n• Entierro profundo: ≥30 cm o quema lejos del cultivo.\n• Desinfección: limpia herramientas con alcohol/lejía.\n• Ventilación: poda ramas internas para circular aire.\n\n💡 *Tip*: Coordina con vecinos; la monilia no respeta linderos.`,
+          shade: `✅ *Manejo de sombra agroforestal*\n\n*Santander (más seco)*:\n• Usa árboles caducifolios (poró, guamo).\n• Poda en "paraguas": más sombra al centro.\n• Distancia ideal: 8-10 m entre árboles de sombra.\n\n*Regla de oro*: 30-50% de luz filtrada.`,
+          economic: `✅ *Estrategias para mejorar ingresos*\n\n🔄 *Diversificación*:\n• Cultiva plátano, yuca o piña entre filas de cacao.\n• Viveros de árboles nativos para reforestación.\n\n🤝 *Asociatividad*:\n• Únete a cooperativas para mejores precios.\n• Comparte herramientas con vecinos.\n\n📦 *Valor agregado*:\n• Fermenta y seca tu cacao para vender como "fino de aroma" (+30% valor).`,
+          drainage: `✅ *Drenaje en zonas con exceso de agua*\n\n*Soluciones*:\n• Zanjas perimetrales: 30x30 cm con salida a quebradas.\n• Camellones elevados: siembra en lomas de 30-40 cm.\n• Cobertura con drenaje: usa Arachis pintoi.\n• Poda de ventilación: elimina ramas bajas.\n\n💡 *Tip comunitario*: Coordina zanjas conectadas con vecinos.`,
+          fermentation: `✅ *Fermentación artesanal de calidad*\n\n🗓️ *Días 1-2*:\n• Apila en cajas de madera con agujeros, cubre con hojas de plátano.\n• Voltea cada 24 horas.\n\n🗓️ *Días 3-5*:\n• Destapa parcialmente, mantén 45-50°C.\n• Aroma debe ser a chocolate, no a vinagre.\n\n☀️ *Secado*:\n• Seca al sol en marquesinas elevadas, voltea cada 2 horas.\n• Humedad final: 6-7% (grano cruje al morder).`,
+          market: `✅ *Comercialización estratégica*\n\n🤝 *Venta colectiva*:\n• Cooperativas como ASOCAÑI negocian mejores precios.\n\n🏷️ *Certificaciones*:\n• Orgánico: +15-25% sobre precio convencional.\n• Comercio Justo: +10-20% + prima social.\n\n📦 *Venta directa*:\n• Chocolateros artesanales pagan mejor por lotes pequeños.`
+        },
+        humanSupport: `👨‍🌾 *Conexión con técnico humano - Santander*\n\n🏢 *Fedecacao*:\n📞 PBX: +57 (601) 327 3000\n📱 WhatsApp: 318 156 6082\n🕒 Lun-Vie, 8 AM - 5 PM\n\n📍 *Oficina El Socorro*:\nCalle 17 #13-54`,
+        fallback: (bestGuess) => `💡 *Parece que preguntas sobre ${bestGuess}*. Aquí tienes lo más útil:\n\n${KB[CONFIG.currentRegion].responses[bestGuess]}\n\n🔍 *¿No era eso?* Intenta con:\n• "¿cómo trato la monilia?"\n• "hojas mustias por calor"\n• "¿cómo vendo mi cacao?"\n• "poda para sombra"`,
+        offlineMessage: `📴 *Modo offline activado*\n\nPuedes consultar guías sobre:\n• Diagnóstico de Monilia\n• Poda para estrés térmico\n• Cosecha sanitaria\n• Contactos de emergencia\n\n💡 *Tip*: Guarda esta página en tu pantalla de inicio.`
+      },
+      tumaco: {
+        welcome: `🌊 *¡Hola, cacaocultor de Tumaco!* 👋\n\nSoy tu AgroAsistente para cacao del *Pacífico*, frente a *moniliasis* y *cambio climático*.\n\n*¿En qué puedo ayudarte?*`,
+        quickReplies: [
+          { text: '💧 Monilia / hongos', action: 'monilia' },
+          { text: '🌧️ Drenaje / agua', action: 'drainage' },
+          { text: '🍫 Fermentación', action: 'fermentation' },
+          { text: '💰 Ventas / precios', action: 'market' }
+        ],
+        responses: {
+          monilia: `✅ *Moniliasis en Tumaco (alta humedad)*\n\n*Se favorece con HR >85% y lluvias constantes*.\n\n*Acciones*:\n• Cosecha sanitaria: retira frutos enfermos cada 3-5 días.\n• Entierro profundo: ≥30 cm o quema lejos del cultivo.\n• Desinfección: limpia herramientas con alcohol/lejía.\n• Ventilación: poda ramas internas para circular aire.\n\n💡 *Tip Pacífico*: Prioriza drenaje; evita encharcamientos.`,
+          drainage: `✅ *Drenaje en zonas de alta lluvia (Tumaco)*\n\n*Soluciones*:\n• Zanjas perimetrales: 30x30 cm con salida a quebradas.\n• Camellones elevados: siembra en lomas de 30-40 cm.\n• Cobertura con drenaje: usa Arachis pintoi.\n• Poda de ventilación: elimina ramas bajas.\n\n💡 *Tip comunitario*: Coordina zanjas conectadas con vecinos.`,
+          fermentation: `✅ *Fermentación artesanal - Pacífico*\n\n🗓️ *Días 1-2*:\n• Apila en cajas de madera con agujeros, cubre con hojas de plátano.\n• Voltea cada 24 horas.\n\n🗓️ *Días 3-5*:\n• Destapa parcialmente, mantén 45-50°C.\n• Aroma debe ser a chocolate, no a vinagre.\n\n☀️ *Secado*:\n• Seca al sol en marquesinas elevadas, voltea cada 2 horas.\n• Humedad final: 6-7% (grano cruje al morder).\n\n💰 *Valor*: Cacao de Tumaco bien fermentado se vende 20-40% más caro.`,
+          market: `✅ *Comercialización estratégica - Pacífico*\n\n🤝 *Venta colectiva*:\n• Cooperativas como ASOCAÑI negocian mejores precios.\n\n🏷️ *Certificaciones*:\n• Orgánico: +15-25% sobre precio convencional.\n• Comercio Justo: +10-20% + prima social.\n• Denominación "Cacao del Pacífico": valor agregado único.\n\n📦 *Venta directa*:\n• Chocolateros artesanales pagan mejor por lotes pequeños.\n\n💡 *Tip Tumaco*: Destaca el origen Pacífico; los compradores buscan historias auténticas.`,
+          heat: `✅ *Estrés térmico en Tumaco*\n\n*Aunque es zona húmeda, olas de calor >32°C afectan floración*.\n\n*Acciones*:\n• Sombra regulable: usa frutales (cítricos, plátano) que no retengan humedad.\n• Mulching: cubre suelo con hojarasca para retener humedad.\n• Riego estratégico: si tienes acceso, riega temprano (5-7 AM).`,
+          shade: `✅ *Manejo de sombra en Tumaco (alta humedad)*\n\n*Prioriza árboles que no retengan humedad*:\n• Cacao con sombra de frutales (cítricos, plátano) es ideal.\n• Poda de "ventilación": elimina ramas bajas y entrecruzadas.\n• Evita sombra muy densa: favorece hongos como la monilia.`
+        },
+        humanSupport: `👨‍🌾 *Conexión con técnico humano - Tumaco / Nariño*\n\n🏢 *AGROSAVIA - C.I. El Mira*:\n📞 Línea gratis: 01 8000 121515\n📞 Conmutador: +57 (601) 914 4677\n📱 Laboratorio: 315 219 8304\n🕒 Lun-Vie, 7 AM - 5 PM\n\n📍 *Ubicación*:\nKilómetro 38, Vía Tumaco`,
+        fallback: (bestGuess) => `💡 *Parece que preguntas sobre ${bestGuess}*. Aquí tienes lo más útil:\n\n${KB[CONFIG.currentRegion].responses[bestGuess]}\n\n🔍 *¿No era eso?* Intenta con:\n• "¿cómo trato la monilia?"\n• "agua encharcada en el lote"\n• "¿cómo fermento mi cacao?"\n• "¿dónde vendo mi cacao?"`,
+        offlineMessage: `📴 *Modo offline activado - Tumaco*\n\nPuedes consultar guías sobre:\n• Protocolo de cosecha sanitaria\n• Zanjas de drenaje para suelos arcillosos\n• Fermentación artesanal paso a paso\n• Contactos de cooperativas del Pacífico\n\n💡 *Tip*: Guarda esta página en tu pantalla de inicio.`
+      }
+    };
+
+    // 🧠 PATRONES POTENCIADOS: 300+ palabras clave + frases completas + lenguaje campesino
+    const PATTERNS = {
+      heat: {
+        keywords: ['calor', 'temperatura', '32', 'estrés', 'musti', 'mustia', 'mustio', 'quemad', 'quemada', 'quemado', 'flor', 'abort', 'gran', 'pequeñ', 'riego', 'sombra', 'hoja', 'seco', 'sol', 'ola', 'térmic', 'caliente', 'ard', 'secar', 'marchit', 'marchita', 'marchito', 'poco agua', 'falta agua', 'sed', 'plantas tristes', 'hojas caídas', 'floración mala', 'no cuaja', 'granos chicos', 'mazorcas pequeñas', 'día muy caliente', 'sol fuerte'],
+        phrases: ['hojas mustias', 'hojas quemadas', 'hojas secas', 'floración abortada', 'no cuaja la flor', 'granos pequeños', 'mazorcas chicas', 'estrés por calor', 'calor extremo', 'ola de calor', 'días muy calientes', 'sol quema', 'planta triste', 'cacao seco', 'falta riego', 'riego temprano', 'sombra para calor', 'poda calor', 'mulching calor'],
+        score: 3 // Peso alto: 1 coincidencia fuerte = respuesta
+      },
+      monilia: {
+        keywords: ['moni', 'monilia', 'moniliasis', 'hong', 'hongo', 'manch', 'mancha', 'blanc', 'blanco', 'gris', 'giba', 'gibas', 'pudr', 'pudrición', 'mazorc', 'mazorca', 'frut', 'fruto', 'enferm', 'enfermedad', 'húmed', 'humedad', 'lluv', 'lluvia', 'cosech', 'cosecha', 'entierr', 'entierra', 'sanitari', 'sanitaria', 'retir', 'retirar', 'quitar', 'sacar', 'limpiar', 'desinfect', 'desinfectar', 'herramient', 'tijera', 'machet', 'alcohol', 'lejía', 'ventil', 'ventilación', 'aire', 'circul', 'ramas internas', 'poda monilia', 'cosecha sanitaria', 'fruto enfermo', 'mazorca enferma', 'mancha blanca', 'mancha gris', 'giba blanca', 'pudrición mazorca', 'hongo cacao', 'moniliophthora'],
+        phrases: ['monilia en mazorcas', 'manchas blancas', 'frutos con gibas', 'mazorcas podridas', 'cosecha sanitaria', 'enterrar frutos', 'desinfectar herramientas', 'poda para ventilación', 'monilia alta humedad', 'hongo en cacao', 'fruto enfermo', 'mazorca con hongos', 'limpiar tijeras', 'quitar mazorcas enfermas', 'monilia tumaco', 'monilia santander'],
+        score: 3
+      },
+      shade: {
+        keywords: ['sombr', 'árbol', 'árboles', 'poró', 'guam', 'guamo', 'caduc', 'caducifolio', 'paragu', 'paraguas', 'distanc', 'distancia', 'luz', 'filtr', 'filtrada', 'poda', 'podar', 'ram', 'rama', 'ramas', 'ventil', 'ventilación', 'sombra regulable', 'sombra ligera', 'sombra densa', 'sombra muy', 'poca sombra', 'mucha sombra', 'árbol de sombra', 'sombra cacao', 'poda sombra', 'manejo sombra', 'sombra agroforestal', 'sistema agroforestal', 'asociación árboles', 'guamo cacao', 'poró cacao', 'frutales sombra', 'cítricos sombra', 'plátano sombra', 'sombra humedad', 'sombra calor', 'luz solar cacao', 'porcentaje luz', '30 por ciento luz', '50 por ciento luz'],
+        phrases: ['manejo de sombra', 'poda de sombra', 'sombra para cacao', 'árboles de sombra', 'sombra regulable', 'poda en paraguas', 'distancia entre árboles', 'sombra y luz', 'sombra en Santander', 'sombra en Tumaco', 'sombra alta humedad', 'sombra para calor', 'guamo para sombra', 'poró para sombra', 'frutales como sombra', 'sombra muy densa', 'poca sombra', 'sombra ligera'],
+        score: 2
+      },
+      economic: {
+        keywords: ['ingres', 'ingresos', 'dinero', 'precio', 'venta', 'vender', 'compr', 'comprar', 'cooperativ', 'cooperativa', 'asoci', 'asociación', 'asociarse', 'crédit', 'crédito', 'banc', 'banco', 'finagr', 'finagro', 'bancoldex', 'diversif', 'diversificar', 'diversificación', 'plátan', 'plátano', 'yuca', 'piña', 'ferment', 'fermentación', 'sec', 'secado', 'calidad', 'valor', 'valor agregado', 'fino de aroma', 'cacao fino', 'mejorar ingresos', 'ganar más', 'vender mejor', 'precio justo', 'unirse cooperativa', 'crédito cacaocultor', 'cultivar entre filas', 'viveros árboles', 'compartir herramientas', 'fermentar cacao', 'secar cacao', 'vender chocolate', 'chocolateros', 'mercado cacao', 'comercializar', 'exportar', 'trazabilidad', 'origen', 'historia cacao', 'cacao con historia'],
+        phrases: ['mejorar ingresos', 'vender mi cacao', 'precio del cacao', 'cooperativa cacaoteros', 'crédito para cacao', 'cultivar plátano entre cacao', 'fermentar mi cacao', 'secar mi cacao', 'vender a chocolateros', 'cacao fino de aroma', 'valor agregado cacao', 'asociarse con vecinos', 'compartir maquinaria', 'crédito Bancoldex', 'crédito FINAGRO', 'diversificar finca', 'viveros nativos', 'comercialización cacao', 'exportar cacao', 'trazabilidad cacao'],
+        score: 2
+      },
+      drainage: {
+        keywords: ['drenaj', 'drenaje', 'zanja', 'zanjas', 'encharc', 'encharcamiento', 'agua', 'lluv', 'lluvia', 'suelo', 'arcill', 'arcilloso', 'camellón', 'camellones', 'lom', 'loma', 'infiltr', 'infiltración', 'raíz', 'raíces', 'asfix', 'asfixia', 'exceso agua', 'mucha agua', 'agua estancada', 'lote encharcado', 'suelo mojado', 'drenar lote', 'zanjas perimetrales', 'salida agua', 'quebrada', 'camellones elevados', 'siembra en loma', 'Arachis pintoi', 'cobertura drenaje', 'poda ventilación', 'ramas bajas', 'secar follaje', 'agua no respeta linderos', 'zanjas conectadas', 'vecinos drenaje', 'suelo arcilloso Tumaco', 'drenaje Pacífico'],
+        phrases: ['exceso de agua', 'lote encharcado', 'drenaje en Tumaco', 'zanjas perimetrales', 'camellones elevados', 'suelo arcilloso', 'infiltración agua', 'asfixia raíces', 'poda para drenaje', 'Arachis pintoi', 'cobertura con drenaje', 'agua estancada', 'drenaje comunitario', 'zanjas con vecinos', 'drenaje alta lluvia'],
+        score: 2
+      },
+      fermentation: {
+        keywords: ['ferment', 'fermentación', 'caj', 'caja', 'cajas', 'volte', 'voltear', 'temperatur', 'temperatura', 'arom', 'aroma', 'chocolat', 'chocolate', 'vinagr', 'vinagre', 'secad', 'secado', 'marquesin', 'marquesina', 'húmed', 'humedad', 'grano', 'granos', 'cruj', 'cruje', 'días fermentación', 'anaeróbica', 'aeróbica', 'destapar', 'cubrir', 'hojas plátano', 'sacos yute', 'termómetro', '45 grados', '50 grados', 'olor chocolate', 'olor vinagre', 'marquesinas elevadas', 'voltear cada 2 horas', 'humedad final', '6 por ciento', '7 por ciento', 'grano cruje', 'morder grano', 'fermentación artesanal', 'fermentación calidad', 'fermentar bien', 'proceso fermentación'],
+        phrases: ['fermentación artesanal', 'cajas de fermentación', 'voltear masa', 'temperatura fermentación', 'aroma a chocolate', 'olor a vinagre', 'secado al sol', 'marquesinas elevadas', 'humedad final grano', 'fermentación Pacífico', 'fermentación Santander', 'días de fermentación', 'fermentación anaeróbica', 'fermentación aeróbica', 'cubrir con hojas', 'fermentación paso a paso'],
+        score: 2
+      },
+      market: {
+        keywords: ['venta', 'ventas', 'compr', 'compra', 'precio', 'precios', 'certif', 'certificación', 'orgánic', 'orgánico', 'just', 'justo', 'fair', 'fairtrade', 'cooperativ', 'cooperativa', 'chocolat', 'chocolatero', 'export', 'exportar', 'trazabil', 'trazabilidad', 'origen', 'Pacífico', 'historia', 'auténtic', 'auténtico', 'ASOCAÑI', 'COAGRICSAL', 'Federación Cacaoteros', 'precio justo', 'venta colectiva', 'negociar precio', 'certificación orgánica', 'comercio justo', 'denominación origen', 'cacao del Pacífico', 'venta directa', 'chocolateros artesanales', 'lotes pequeños', 'calidad premium', 'perfil sabor', 'notas frutales', 'notas florales', 'chocolateros Bogotá', 'chocolateros Medellín', 'Cacao de Colombia', 'exportar Europa', 'exportar Estados Unidos'],
+        phrases: ['vender mi cacao', 'precio del cacao', 'cooperativa para vender', 'certificación orgánica', 'comercio justo cacao', 'cacao del Pacífico', 'vender a chocolateros', 'exportar mi cacao', 'trazabilidad cacao', 'origen Pacífico', 'historia auténtica', 'ASOCAÑI precios', 'COAGRICSAL venta', 'Federación Cacaoteros', 'venta colectiva', 'negociar mejor precio', 'cacao fino de aroma', 'perfil único Tumaco', 'notas frutales cacao', 'chocolateros artesanales'],
+        score: 2
+      },
+      human: {
+        keywords: ['técnic', 'técnico', 'humano', 'persona', 'contact', 'contacto', 'llamar', 'teléfon', 'teléfono', 'whatsapp', 'oficin', 'oficina', 'dirección', 'ayuda', 'soport', 'soporte', 'asesor', 'asesoría', 'visita', 'visita técnica', 'hablar con alguien', 'persona real', 'no quiero chat', 'necesito persona', 'emergencia', 'urgente', 'problema grave', 'no funciona', 'no entiendo', 'más ayuda'],
+        phrases: ['hablar con técnico', 'contactar persona', 'necesito ayuda humana', 'llamar a Fedecacao', 'llamar a AGROSAVIA', 'oficina Santander', 'oficina Tumaco', 'técnico visita', 'asesoría presencial', 'emergencia cacao', 'problema grave'],
+        score: 3
+      }
+    };
+
+    // 🎯 FRASES EXACTAS para coincidencia perfecta (prioridad máxima)
+    const EXACT_PHRASES = {
+      'hojas mustias': 'heat', 'hojas quemadas': 'heat', 'floración abortada': 'heat',
+      'monilia': 'monilia', 'mancha blanca mazorca': 'monilia', 'gibas': 'monilia',
+      'cosecha sanitaria': 'monilia', 'enterrar frutos': 'monilia',
+      'sombra para cacao': 'shade', 'poda de sombra': 'shade', 'guamo cacao': 'shade',
+      'mejorar ingresos': 'economic', 'vender cacao': 'market', 'fermentar cacao': 'fermentation',
+      'drenaje': 'drainage', 'zanjas': 'drainage', 'encharcamiento': 'drainage',
+      'técnico humano': 'human', 'contactar fedecacao': 'human', 'llamar agrosavia': 'human'
+    };
+
+    const state = { currentStep: 'welcome', region: 'santander', lastUserMessage: '', isTyping: false };
+    const chatContainer = document.getElementById('chat');
+    const userInput = document.getElementById('user-input');
+    const sendBtn = document.getElementById('send-btn');
+    const offlineBadge = document.getElementById('offline-badge');
+    const regionBtns = document.querySelectorAll('.region-btn');
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const currentVersion = '3.0';
+      const savedVersion = localStorage.getItem('cacao_app_version');
+      if (savedVersion !== currentVersion) { localStorage.clear(); localStorage.setItem('cacao_app_version', currentVersion); }
+      loadChatHistory();
+      addBotMessage(KB[CONFIG.currentRegion].welcome, false);
+      showQuickReplies(KB[CONFIG.currentRegion].quickReplies, false);
+      setupEventListeners();
+      updateOnlineStatus();
+      registerServiceWorker();
+    });
+
+    function setupEventListeners() {
+      sendBtn.addEventListener('click', handleUserMessage);
+      userInput.addEventListener('keypress', e => { if (e.key === 'Enter') handleUserMessage(); });
+      regionBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const currentScrollY = window.scrollY;
+          regionBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          CONFIG.currentRegion = btn.dataset.region;
+          state.currentStep = 'welcome';
+          chatContainer.innerHTML = '';
+          addBotMessage(KB[CONFIG.currentRegion].welcome, false);
+          showQuickReplies(KB[CONFIG.currentRegion].quickReplies, false);
+          window.scrollTo(0, currentScrollY);
+        });
+      });
+      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('offline', updateOnlineStatus);
+    }
+
+    function handleUserMessage() {
+      const message = userInput.value.trim();
+      if (!message || state.isTyping) return;
+      addUserMessage(message);
+      userInput.value = '';
+      CONFIG.chatHistory.push({ role: 'user', content: message, timestamp: new Date().toISOString() });
+      showTypingIndicator();
+      setTimeout(() => { hideTypingIndicator(); processBotResponse(message); }, 500 + Math.random() * 300);
+    }
+
+    function processBotResponse(userMessage) {
+      const kb = KB[CONFIG.currentRegion];
+      const lower = userMessage.toLowerCase().trim();
+      
+      // Menú / volver
+      if (/(menú|menu|volver|inicio|principal|empezar|otra vez)/.test(lower)) {
+        addBotMessage(kb.welcome);
+        showQuickReplies(kb.quickReplies);
+        state.currentStep = 'welcome';
+        return;
+      }
+      
+      // Técnico humano
+      if (PATTERNS.human.keywords.some(k => lower.includes(k)) || PATTERNS.human.phrases.some(p => lower.includes(p))) {
+        addBotMessage(kb.humanSupport);
+        return;
+      }
+      
+      // 🔍 1. Coincidencia exacta de frases (prioridad máxima)
+      for (const [phrase, topic] of Object.entries(EXACT_PHRASES)) {
+        if (lower.includes(phrase) && kb.responses[topic]) {
+          addBotMessage(kb.responses[topic]);
+          return;
+        }
+      }
+      
+      // 🔍 2. Búsqueda por patrones con puntuación flexible
+      let bestMatch = null, bestScore = 0, bestTopic = null;
+      for (const [topic, config] of Object.entries(PATTERNS)) {
+        let score = 0;
+        // Coincidencia de frases (peso alto)
+        for (const phrase of config.phrases) {
+          if (lower.includes(phrase)) score += config.score;
+        }
+        // Coincidencia de palabras clave (peso bajo)
+        for (const kw of config.keywords) {
+          if (lower.includes(kw)) score += 0.5;
+        }
+        if (score > bestScore) { bestScore = score; bestMatch = topic; }
+      }
+      
+      // Umbral flexible: 1.5 puntos = respuesta (antes era 2)
+      if (bestMatch && bestScore >= 1.5 && kb.responses[bestMatch]) {
+        addBotMessage(kb.responses[bestMatch]);
+        return;
+      }
+      
+      // 🔍 3. Fallback inteligente: sugiere la mejor coincidencia aunque sea baja
+      if (bestMatch && bestScore >= 0.5) {
+        const topicNames = { heat: 'estrés por calor', monilia: 'moniliasis', shade: 'manejo de sombra', economic: 'mejora de ingresos', drainage: 'drenaje', fermentation: 'fermentación', market: 'comercialización' };
+        addBotMessage(kb.fallback(topicNames[bestMatch]));
+        return;
+      }
+      
+      // 🔍 4. Fallback genérico pero útil
+      addBotMessage(`🤔 *No encontré una coincidencia exacta*, pero puedo ayudarte con:\n\n🔹 *Estrés por calor*: "hojas mustias", "floración abortada", "riego temprano"\n🔹 *Moniliasis*: "manchas blancas", "cosecha sanitaria", "enterrar frutos"\n🔹 *Sombra*: "poda", "guamo", "luz filtrada"\n🔹 *Ingresos*: "cooperativa", "fermentación", "cacao fino"\n🔹 *Drenaje*: "zanjas", "encharcamiento", "camellones"\n\n💡 *Escribe como hablas*: "¿qué hago con las hojas mustias?" o "monilia en mis mazorcas"`);
+    }
+
+    function addBotMessage(text, shouldScroll = true) {
+      const msg = document.createElement('div');
+      msg.className = 'message bot';
+      msg.innerHTML = text.replace(/\*(.*?)\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+      chatContainer.appendChild(msg);
+      if (shouldScroll) scrollToBottom();
+      CONFIG.offlineCache.push({ role: 'bot', content: text });
+    }
+
+    function addUserMessage(text) {
+      const msg = document.createElement('div');
+      msg.className = 'message user';
+      msg.textContent = text;
+      chatContainer.appendChild(msg);
+      scrollToBottom();
+    }
+
+    function showQuickReplies(replies, shouldScroll = true) {
+      const existing = document.querySelector('.quick-replies');
+      if (existing) existing.remove();
+      const container = document.createElement('div');
+      container.className = 'quick-replies';
+      replies.forEach(r => {
+        const btn = document.createElement('button');
+        btn.className = 'quick-btn';
+        btn.textContent = r.text;
+        btn.addEventListener('click', () => { userInput.value = r.text; handleUserMessage(); });
+        container.appendChild(btn);
+      });
+      chatContainer.appendChild(container);
+      if (shouldScroll) scrollToBottom();
+    }
+
+    function showTypingIndicator() {
+      if (state.isTyping) return;
+      state.isTyping = true;
+      const ind = document.createElement('div');
+      ind.className = 'message bot typing-indicator';
+      ind.id = 'typing-indicator';
+      ind.innerHTML = '<span class="typing"></span><span class="typing"></span><span class="typing"></span>';
+      chatContainer.appendChild(ind);
+      scrollToBottom();
+    }
+
+    function hideTypingIndicator() {
+      state.isTyping = false;
+      const ind = document.getElementById('typing-indicator');
+      if (ind) ind.remove();
+    }
+
+    function scrollToBottom() {
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    function updateOnlineStatus() {
+      if (navigator.onLine) { offlineBadge.style.display = 'none'; }
+      else {
+        offlineBadge.style.display = 'block';
+        if (!CONFIG.offlineShown) { addBotMessage(KB[CONFIG.currentRegion].offlineMessage, false); CONFIG.offlineShown = true; }
+      }
+    }
+
+    function loadChatHistory() {
+      try {
+        const saved = localStorage.getItem('cacao_chat_history');
+        if (saved) {
+          CONFIG.chatHistory = JSON.parse(saved);
+          CONFIG.chatHistory.slice(-5).forEach(msg => {
+            if (msg.role === 'user') addUserMessage(msg.content);
+            else addBotMessage(msg.content, false);
+          });
+        }
+      } catch (e) { console.warn('No se pudo cargar historial:', e); }
+    }
+
+    function saveChatHistory() {
+      try { localStorage.setItem('cacao_chat_history', JSON.stringify(CONFIG.chatHistory.slice(-50))); }
+      catch (e) { console.warn('No se pudo guardar historial:', e); }
+    }
+    setInterval(saveChatHistory, 120000);
+    window.addEventListener('beforeunload', saveChatHistory);
+
+    function registerServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        const sw = `const CACHE='cacao-v3';self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.add('/'))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('/')))));`;
+        navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], {type:'application/javascript'})))
+          .then(()=>console.log('✅ SW registrado')).catch(e=>console.warn('⚠️ SW:',e));
+      }
+    }
+  </script>
+</body>
+</html>
